@@ -9,3 +9,4 @@ admin_ssh_sources:
 
 # Ports each Service VM publishes to the LAN; set per group.
 published_tcp_ports: []
+published_udp_ports: []

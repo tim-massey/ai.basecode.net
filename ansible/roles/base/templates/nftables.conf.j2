@@ -19,6 +19,9 @@ table inet host_firewall {
 {% if published_tcp_ports %}
     ip saddr {{ lan_cidr }} tcp dport { {{ published_tcp_ports | join(', ') }} } accept
 {% endif %}
+{% if published_udp_ports %}
+    ip saddr {{ lan_cidr }} udp dport { {{ published_udp_ports | join(', ') }} } accept
+{% endif %}
   }
 
   chain forward {

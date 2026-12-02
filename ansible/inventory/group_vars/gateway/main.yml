@@ -1,3 +1,6 @@
 ---
 published_tcp_ports:
   - 443
+# HTTP/3 (QUIC). Caddy advertises it, so browsers try it once they have loaded the page.
+published_udp_ports:
+  - 443
