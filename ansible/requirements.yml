@@ -1,0 +1,10 @@
+# Installed with `just galaxy`. Renovate bumps these.
+collections:
+  - name: community.docker
+    version: 5.4.1
+  - name: community.sops
+    version: 2.5.1
+  - name: community.general
+    version: 14.1.0
+  - name: ansible.posix
+    version: 2.2.2

@@ -3,13 +3,13 @@
 Vertical slices for the v1 **AI Gateway**, in order. Terms are as defined in `GLOSSARY.md`; decisions are in `docs/adr/`.
 
 ## 1. Repo scaffolding
-- [ ] `mise.toml` pinning OpenTofu, Ansible, SOPS and age
-- [ ] `justfile` with `plan`, `apply` and `deploy` recipes
-- [ ] age key generated; `.sops.yaml` creation rules
-- [ ] Layout: `tofu/proxmox/`, `tofu/cloud/`, `ansible/`, `secrets/`, `clients/`
-- [ ] OpenTofu state encryption configured; state gitignored and backed up with the workstation
-- [ ] GitHub Actions: `tofu fmt`/`validate`, `ansible-lint`, a check that no secret is in plaintext
-- [ ] Renovate config covering image tags, OpenTofu providers, Ansible collections and mise tools
+- [x] `mise.toml` pinning OpenTofu, Ansible, SOPS and age
+- [x] `justfile` with `plan`, `apply` and `deploy` recipes
+- [x] age key generated; `.sops.yaml` creation rules
+- [x] Layout: `tofu/proxmox/`, `tofu/cloud/`, `ansible/`, `secrets/` (`clients/` arrives in slice 6)
+- [x] OpenTofu state encryption configured; state gitignored and backed up with the workstation
+- [x] GitHub Actions: `tofu fmt`/`validate`, `ansible-lint`, a check that no secret is in plaintext
+- [x] Renovate config covering image tags, OpenTofu providers, Ansible collections and mise tools
 
 ## 2. Proxmox access and Template
 - [ ] Manual, documented: dedicated Proxmox user, a role scoped to VM and storage operations, an API token stored in SOPS

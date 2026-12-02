@@ -1,0 +1,36 @@
+# Common commands. Tool versions come from mise.toml.
+
+set shell := ["bash", "-euo", "pipefail", "-c"]
+
+secrets := "secrets"
+
+default:
+    @just --list
+
+# Run an OpenTofu command in a stack with secrets loaded, e.g. `just tofu proxmox plan`
+tofu stack *args:
+    scripts/with-secrets.sh {{secrets}}/tofu.yaml {{secrets}}/{{stack}}.yaml -- tofu -chdir=tofu/{{stack}} {{args}}
+
+init stack: (tofu stack "init")
+
+plan stack: (tofu stack "plan")
+
+apply stack: (tofu stack "apply")
+
+# Install Ansible collections
+galaxy:
+    cd ansible && ansible-galaxy collection install -r requirements.yml
+
+# Configure Service VMs with Ansible, e.g. `just deploy gateway`
+deploy target="site":
+    cd ansible && ansible-playbook playbooks/{{target}}.yml
+
+# Formatting and lint checks (same as CI)
+check:
+    tofu fmt -check -recursive tofu
+    for d in tofu/*/; do tofu -chdir="$d" init -backend=false -input=false >/dev/null && tofu -chdir="$d" validate; done
+    cd ansible && ansible-lint
+    ./scripts/check-secrets-encrypted.sh
+
+fmt:
+    tofu fmt -recursive tofu

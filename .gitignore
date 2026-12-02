@@ -1,3 +1,17 @@
 .claude/settings.local.json
 .scratch/
 .env
+
+# OpenTofu: state is encrypted but kept local (back it up with the workstation)
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# Never commit decrypted secrets
+*.dec.yaml
+*.decrypted.*
+
+# Ansible collections installed from requirements.yml
+ansible/.collections/

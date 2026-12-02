@@ -1,0 +1,7 @@
+---
+- name: Configure all Service VMs
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Check connectivity
+      ansible.builtin.ping:

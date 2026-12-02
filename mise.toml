@@ -1,0 +1,11 @@
+# Pinned tool versions for this repo. Renovate bumps these.
+[tools]
+opentofu = "1.13.11"
+sops = "3.13.3"
+age = "1.3.2"
+just = "1.59.0"
+"pipx:ansible" = { version = "15.0.0", uvx_args = "--with-executables-from ansible-core" }
+"pipx:ansible-lint" = "26.11.1"
+
+[settings]
+pipx.uvx = true

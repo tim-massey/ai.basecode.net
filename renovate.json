@@ -1,0 +1,15 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "Australia/Sydney",
+  "schedule": ["before 9am on saturday"],
+  "dependencyDashboard": true,
+  "automerge": false,
+  "enabledManagers": ["terraform", "ansible-galaxy", "mise", "docker-compose", "github-actions", "custom.regex"],
+  "terraform": { "fileMatch": ["\\.tf$"] },
+  "packageRules": [
+    { "matchManagers": ["terraform"], "groupName": "OpenTofu providers" },
+    { "matchManagers": ["ansible-galaxy"], "groupName": "Ansible collections" },
+    { "matchManagers": ["mise"], "groupName": "Workstation tools" }
+  ]
+}

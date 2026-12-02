@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: jdx/mise-action@v3
+      - name: OpenTofu fmt
+        run: tofu fmt -check -recursive tofu
+      - name: OpenTofu validate
+        run: |
+          for d in tofu/*/; do
+            tofu -chdir="$d" init -backend=false -input=false
+            tofu -chdir="$d" validate
+          done
+      - name: Ansible collections
+        working-directory: ansible
+        run: ansible-galaxy collection install -r requirements.yml
+      - name: ansible-lint
+        working-directory: ansible
+        run: ansible-lint
+      - name: Secrets are encrypted
+        run: ./scripts/check-secrets-encrypted.sh
