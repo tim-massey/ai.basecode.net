@@ -1,4 +1,4 @@
-# Runs with your own short-lived admin credentials (aws sso login,
+# Runs with your own short-lived admin credentials (aws login,
 # gcloud auth application-default login); only the outputs are long-lived.
 provider "aws" {
   region  = var.aws_region
@@ -14,9 +14,11 @@ provider "aws" {
 
 provider "google" {}
 
-# Budgets API calls must be billed to a quota project.
+# Org Policy and Budgets API calls must be billed to a quota project with those
+# APIs enabled. Use the aigw project rather than whatever ADC defaults to.
+# (Not the default provider: the project doesn't exist until it creates it.)
 provider "google" {
-  alias                 = "billing"
+  alias                 = "in_project"
   billing_project       = var.gcp_project_id
   user_project_override = true
 }

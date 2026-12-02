@@ -23,6 +23,7 @@ resource "google_project_service" "apis" {
 # The organization blocks service-account keys by default. Allow them in this
 # project only; every other project keeps the org default.
 resource "google_org_policy_policy" "allow_sa_keys" {
+  provider = google.in_project
   for_each = toset([
     "iam.managed.disableServiceAccountKeyCreation",
     "iam.disableServiceAccountKeyCreation",
@@ -61,7 +62,7 @@ resource "google_service_account_key" "bifrost" {
 }
 
 resource "google_billing_budget" "monthly" {
-  provider        = google.billing
+  provider        = google.in_project
   billing_account = var.gcp_billing_account
   display_name    = "aigw-monthly"
 
