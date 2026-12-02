@@ -13,7 +13,9 @@ gcloud auth application-default login
 If OpenTofu can't find AWS credentials from an `aws login` session, export them for the run:
 `eval "$(aws configure export-credentials --format env)" && just plan cloud`
 
-Your Google account needs, at the organization level: Project Creator, Billing Account User, and **Organization Policy Administrator** (for the project-scoped service-account-key exception).
+Your Google account (the one `application-default login` used) needs:
+- on the organization: Project Creator and **Organization Policy Administrator** (for the project-scoped service-account-key exception)
+- on the billing account itself: **Billing Account User** (`roles/billing.user`). Without it, apply fails with `missing permission ... billing.resourceAssociations.create`. Check with `gcloud billing accounts get-iam-policy <id>`.
 
 AWS: if this account has never used Anthropic models on Bedrock, submit the one-time Anthropic use-case form in the Bedrock console (Model catalog → any Claude model) first.
 
