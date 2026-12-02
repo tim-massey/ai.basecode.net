@@ -1,8 +1,12 @@
 #!/usr/sbin/nft -f
 # {{ ansible_managed }}
-flush ruleset
+#
+# Replace only this table. Never `flush ruleset`: that also wipes Docker's
+# NAT chains, and containers with published ports then can't start.
+table inet host_firewall
+delete table inet host_firewall
 
-table inet filter {
+table inet host_firewall {
   chain input {
     type filter hook input priority 0; policy drop;
 

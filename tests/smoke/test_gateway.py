@@ -1,0 +1,96 @@
+"""Does the deployed gateway do what the design says? Each request costs a fraction of a cent."""
+
+import os
+import shutil
+import subprocess
+
+import pytest
+
+from conftest import GATEWAY_URL, chat
+
+# Every Model Alias a pay-per-token Client can use (see GLOSSARY.md).
+ALIASES = [
+    "bedrock/claude-haiku",
+    "bedrock/claude-sonnet",
+    "bedrock/claude-opus",
+    "vertex/gemini-flash",
+    "vertex/gemini-pro",
+]
+AI_STUDIO_MODEL = os.environ.get("AIGW_AI_STUDIO_MODEL", "gemini/gemini-4-hydrogen")
+
+
+def reply_text(response) -> str:
+    body = response.json()
+    return body["choices"][0]["message"]["content"] or ""
+
+
+# --- Edge: TLS and auth ---------------------------------------------------
+
+
+def test_tls_certificate_is_valid(gateway):
+    # The client verifies certificates, so reaching any HTTP status proves TLS.
+    response = gateway.get("/")
+    assert response.http_version in ("HTTP/1.1", "HTTP/2")
+
+
+def test_inference_without_virtual_key_is_refused(gateway):
+    response = chat(gateway, None, ALIASES[0])
+    assert response.status_code in (401, 403), response.text
+
+
+def test_inference_with_unknown_virtual_key_is_refused(gateway):
+    response = chat(gateway, "sk-bf-not-a-real-key", ALIASES[0])
+    assert response.status_code in (401, 403), response.text
+
+
+# --- Providers via Model Aliases -------------------------------------------
+
+
+@pytest.mark.parametrize("model", ALIASES)
+def test_model_alias_answers(gateway, virtual_keys, model):
+    response = chat(gateway, virtual_keys["opencode"], model)
+    assert response.status_code == 200, response.text
+    assert reply_text(response).strip(), response.text
+
+
+def test_ai_studio_answers_for_gemini_cli(gateway, gateway_secrets, virtual_keys):
+    if "CHANGE_ME" in gateway_secrets.get("ai_studio_api_key", "CHANGE_ME"):
+        pytest.skip("ai_studio_api_key is still the placeholder in secrets/gateway.yaml")
+    response = chat(gateway, virtual_keys["gemini-cli"], AI_STUDIO_MODEL)
+    assert response.status_code == 200, response.text
+    assert reply_text(response).strip(), response.text
+
+
+# --- Virtual Key scoping ----------------------------------------------------
+
+
+def test_pay_per_token_client_cannot_use_ai_studio(gateway, virtual_keys):
+    response = chat(gateway, virtual_keys["opencode"], AI_STUDIO_MODEL)
+    assert 400 <= response.status_code < 500, response.text
+
+
+def test_free_tier_client_cannot_use_bedrock(gateway, virtual_keys):
+    response = chat(gateway, virtual_keys["gemini-cli"], "bedrock/claude-haiku")
+    assert 400 <= response.status_code < 500, response.text
+
+
+# --- Subscription Passthrough (ADR 0002) ------------------------------------
+
+
+@pytest.mark.skipif(shutil.which("claude") is None, reason="Claude Code is not installed")
+def test_claude_code_subscription_passthrough(virtual_keys):
+    env = {
+        **os.environ,
+        "ANTHROPIC_BASE_URL": f"{GATEWAY_URL}/anthropic",
+        "ANTHROPIC_CUSTOM_HEADERS": f"x-bf-vk: {virtual_keys['claude-code']}",
+    }
+    result = subprocess.run(
+        ["claude", "-p", "Reply with the single word: pong"],
+        stdin=subprocess.DEVNULL,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=180,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "pong" in result.stdout.lower(), result.stdout

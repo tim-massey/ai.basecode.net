@@ -57,9 +57,15 @@ bifrost_config:
     retention_days: 90
 
   providers:
-    # Subscription Passthrough only: no Anthropic API key is configured.
+    # Subscription Passthrough only (ADR 0002). The key holds no credential:
+    # Bifrost forwards the Client's own subscription token instead. It exists
+    # because Bifrost only routes a model to a provider that has a key for it.
     anthropic:
-      keys: []
+      keys:
+        - name: subscription-passthrough
+          value: ""
+          models: ["*"]
+          weight: 1.0
 
     bedrock:
       keys:

@@ -9,6 +9,8 @@ aws-cli = "2.43.0"
 gcloud = "594.0.1"
 "pipx:ansible" = { version = "15.0.0", uvx_args = "--with-executables-from ansible-core" }
 "pipx:ansible-lint" = "26.11.1"
+# Gateway smoke tests (`just smoke`)
+"pipx:pytest" = { version = "9.2.0", uvx_args = "--with httpx==0.29.0" }
 
 [settings]
 pipx.uvx = true

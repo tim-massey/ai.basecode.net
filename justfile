@@ -38,3 +38,7 @@ check:
 
 fmt:
     tofu fmt -recursive tofu
+
+# Smoke-test the live gateway (TLS, auth, every Model Alias, Virtual Key scoping, passthrough)
+smoke *args:
+    pytest -p no:cacheprovider tests/smoke {{args}}

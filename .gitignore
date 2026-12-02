@@ -15,3 +15,4 @@ crash.log
 
 # Ansible collections installed from requirements.yml
 ansible/.collections/
+__pycache__/
