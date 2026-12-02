@@ -17,7 +17,16 @@ Your Google account (the one `application-default login` used) needs:
 - on the organization: Project Creator and **Organization Policy Administrator** (for the project-scoped service-account-key exception)
 - on the billing account itself: **Billing Account User** (`roles/billing.user`). Without it, apply fails with `missing permission ... billing.resourceAssociations.create`. Check with `gcloud billing accounts get-iam-policy <id>`.
 
-AWS: if this account has never used Anthropic models on Bedrock, submit the one-time Anthropic use-case form in the Bedrock console (Model catalog → any Claude model) first.
+AWS: Bedrock models are enabled per account on first use, but only when that first call comes from someone with AWS Marketplace permissions. The gateway's IAM user deliberately lacks them, so after `just apply cloud`, call each model once as your admin user (needs a payment method on the account; can take up to 15 minutes):
+
+```bash
+for m in haiku sonnet opus; do aws bedrock-runtime converse --region ap-southeast-2 \
+  --model-id global.anthropic.claude-$m-5-5 \
+  --messages '[{"role":"user","content":[{"text":"hi"}]}]' \
+  --inference-config maxTokens=8 --query 'output.message.content[0].text' --output text; done
+```
+
+Bumping a Model Alias to a new model needs the same one-off call for that model.
 
 ## 2. Cloudflare DNS token
 
