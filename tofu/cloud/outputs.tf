@@ -28,7 +28,9 @@ output "vertex_credentials_b64" {
   sensitive   = true
 }
 
+# The same hand-made, zone-scoped DNS token OpenTofu uses; Caddy needs it for
+# ACME DNS-01. Passed through so secrets/cloud.yaml stays the single source.
 output "cloudflare_dns01_token" {
-  value     = cloudflare_api_token.caddy_dns01.value
+  value     = var.cloudflare_api_token
   sensitive = true
 }

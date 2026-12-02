@@ -47,7 +47,7 @@ variable "gcp_monthly_budget_usd" {
 
 # --- Cloudflare ---
 variable "cloudflare_api_token" {
-  description = "Bootstrap token with permission to edit DNS and create API tokens"
+  description = "Hand-made token: Zone DNS Edit + Zone Read on the zone only. Used by OpenTofu and Caddy."
   type        = string
   sensitive   = true
 }
