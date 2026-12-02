@@ -71,9 +71,10 @@ resource "google_billing_budget" "monthly" {
   }
 
   amount {
+    # No currency_code: it must match the billing account's (AUD), and
+    # leaving it out uses that.
     specified_amount {
-      currency_code = "USD"
-      units         = tostring(var.gcp_monthly_budget_usd)
+      units = tostring(var.gcp_monthly_budget)
     }
   }
 

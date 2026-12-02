@@ -40,9 +40,10 @@ variable "gcp_billing_account" {
   sensitive   = true
 }
 
-variable "gcp_monthly_budget_usd" {
-  type    = number
-  default = 50
+variable "gcp_monthly_budget" {
+  description = "In the billing account's own currency (AUD). About USD 50."
+  type        = number
+  default     = 75
 }
 
 # --- Cloudflare ---
