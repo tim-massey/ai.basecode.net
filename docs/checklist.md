@@ -39,7 +39,7 @@ _Code written and linted, not yet deployed. config.json follows Bifrost's docs b
 - [x] SQLite logs store on the data disk, `retention_days: 90`
 
 ## 6. Virtual Keys, Model Aliases and Clients
-- [x] Model Aliases: `claude-opus`, `claude-sonnet`, `claude-haiku` → Bedrock `global.` 5.5; `gemini-pro` → Vertex `gemini-4-carbon`; `gemini-flash` → Vertex `gemini-4-hydrogen`
+- [x] Model Aliases: `claude-opus`, `claude-sonnet`, `claude-haiku` → Bedrock `global.` 5.5 (temporarily Opus 4.6 / Sonnet 4.6 / Haiku 4.5 until the 5.5 quota increase is approved); `gemini-pro` → Vertex `gemini-4-carbon`; `gemini-flash` → Vertex `gemini-4-hydrogen`
 - [x] `enforce_auth_on_inference: true`
 - [x] One Virtual Key per Client, each with a monthly budget (values generated in `secrets/gateway.yaml`):
   - [x] `claude-code`: all aliases plus Subscription Passthrough (ADR 0002)

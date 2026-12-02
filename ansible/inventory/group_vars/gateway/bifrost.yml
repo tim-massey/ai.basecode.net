@@ -77,10 +77,14 @@ bifrost_config:
             region: ap-southeast-2
             access_key: env.AWS_ACCESS_KEY_ID
             secret_key: env.AWS_SECRET_ACCESS_KEY
+          # Temporarily 4.x: this account's Bedrock quota for Claude models newer
+          # than Opus 4.6 is 0 (a quota increase was requested 2026-12-03).
+          # Switch back to global.anthropic.claude-{opus,sonnet,haiku}-5-5 once
+          # `aws service-quotas` shows them above 0.
           aliases:
-            claude-opus: { model_id: global.anthropic.claude-opus-5-5, model_name: claude-opus-5-5, model_family: anthropic }
-            claude-sonnet: { model_id: global.anthropic.claude-sonnet-5-5, model_name: claude-sonnet-5-5, model_family: anthropic }
-            claude-haiku: { model_id: global.anthropic.claude-haiku-5-5, model_name: claude-haiku-5-5, model_family: anthropic }
+            claude-opus: { model_id: global.anthropic.claude-opus-4-6-v1, model_name: claude-opus-4-6, model_family: anthropic }
+            claude-sonnet: { model_id: global.anthropic.claude-sonnet-4-6, model_name: claude-sonnet-4-6, model_family: anthropic }
+            claude-haiku: { model_id: global.anthropic.claude-haiku-4-5-20251001-v1:0, model_name: claude-haiku-4-5, model_family: anthropic }
 
     vertex:
       keys:

@@ -4,3 +4,6 @@
     project_src: "{{ gateway_dir }}"
     build: always
     state: restarted
+    # Return only once Bifrost reports healthy, so `just smoke` can follow.
+    wait: true
+    wait_timeout: 120
