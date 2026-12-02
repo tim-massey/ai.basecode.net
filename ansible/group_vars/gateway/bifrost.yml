@@ -1,0 +1,124 @@
+---
+# Bifrost's config.json, rendered verbatim by the gateway role.
+# Secrets are env.* references resolved from gateway.env on the VM.
+
+# One Virtual Key per Client (a tool, not a machine). Each gets a monthly budget.
+# Values live in secrets/gateway.yaml under virtual_keys.<name>.
+claude_aliases: [claude-opus, claude-sonnet, claude-haiku]
+gemini_aliases: [gemini-pro, gemini-flash]
+
+gateway_clients:
+  - name: claude-code
+    budget_usd: 30
+    # Subscription Passthrough (ADR 0002) plus the pay-per-token aliases.
+    providers:
+      - { provider: anthropic, allowed_models: ["*"] }
+      - { provider: bedrock, allowed_models: "{{ claude_aliases }}" }
+      - { provider: vertex, allowed_models: "{{ gemini_aliases }}" }
+  - name: opencode
+    budget_usd: 30
+    providers:
+      - { provider: bedrock, allowed_models: "{{ claude_aliases }}" }
+      - { provider: vertex, allowed_models: "{{ gemini_aliases }}" }
+  - name: aider
+    budget_usd: 30
+    providers:
+      - { provider: bedrock, allowed_models: "{{ claude_aliases }}" }
+      - { provider: vertex, allowed_models: "{{ gemini_aliases }}" }
+  # gemini-cli and agy use the free AI Studio key only (all models, so their
+  # built-in helper calls work). Their prompts may be used by Google.
+  - name: gemini-cli
+    budget_usd: 10
+    providers:
+      - { provider: gemini, allowed_models: ["*"] }
+  - name: agy
+    budget_usd: 10
+    providers:
+      - { provider: gemini, allowed_models: ["*"] }
+
+bifrost_config:
+  source_of_truth: config.json
+
+  client:
+    enforce_auth_on_inference: true
+    enable_logging: true
+    log_retention_days: 90
+    allowed_origins: ["https://{{ gateway_fqdn }}"]
+
+  config_store:
+    enabled: true
+    type: sqlite
+    config: { path: /app/data/config.db }
+
+  logs_store:
+    enabled: true
+    type: sqlite
+    config: { path: /app/data/logs.db }
+    retention_days: 90
+
+  providers:
+    # Subscription Passthrough only: no Anthropic API key is configured.
+    anthropic:
+      keys: []
+
+    bedrock:
+      keys:
+        - name: bedrock-global
+          value: ""
+          models: ["*"]
+          weight: 1.0
+          bedrock_key_config:
+            region: ap-southeast-2
+            access_key: env.AWS_ACCESS_KEY_ID
+            secret_key: env.AWS_SECRET_ACCESS_KEY
+          aliases:
+            claude-opus: { model_id: global.anthropic.claude-opus-5-5, model_name: claude-opus-5-5, model_family: anthropic }
+            claude-sonnet: { model_id: global.anthropic.claude-sonnet-5-5, model_name: claude-sonnet-5-5, model_family: anthropic }
+            claude-haiku: { model_id: global.anthropic.claude-haiku-5-5, model_name: claude-haiku-5-5, model_family: anthropic }
+
+    vertex:
+      keys:
+        - name: vertex-global
+          value: ""
+          models: ["*"]
+          weight: 1.0
+          vertex_key_config:
+            project_id: env.VERTEX_PROJECT_ID
+            region: global
+            auth_credentials: env.VERTEX_AUTH_CREDENTIALS
+          aliases:
+            gemini-pro: { model_id: gemini-4-carbon, model_family: gemini }
+            gemini-flash: { model_id: gemini-4-hydrogen, model_family: gemini }
+
+    gemini:
+      keys:
+        - name: ai-studio-free
+          value: env.GEMINI_API_KEY
+          models: ["*"]
+          weight: 1.0
+
+  governance:
+    auth_config:
+      is_enabled: true
+      admin_username: env.BIFROST_ADMIN_USERNAME
+      admin_password: env.BIFROST_ADMIN_PASSWORD
+      disable_auth_on_inference: false
+
+    virtual_keys: "{{ bifrost_virtual_keys_json | from_json }}"
+    budgets: "{{ bifrost_budgets_json | from_json }}"
+
+# Generated from gateway_clients (one entry per Client).
+bifrost_virtual_keys_json: >-
+  [{% for c in gateway_clients %}
+  {"id": "vk-{{ c.name }}", "name": "{{ c.name }}",
+   "value": "env.VK_{{ c.name | upper | replace('-', '_') }}", "is_active": true,
+   "provider_configs": [{% for p in c.providers %}
+     {"provider": "{{ p.provider }}", "allowed_models": {{ p.allowed_models | to_json }},
+      "key_ids": ["*"], "weight": 1}{{ "," if not loop.last }}{% endfor %}]}{{ "," if not loop.last }}
+  {% endfor %}]
+
+bifrost_budgets_json: >-
+  [{% for c in gateway_clients %}
+  {"id": "budget-{{ c.name }}", "max_limit": {{ c.budget_usd }},
+   "reset_duration": "1M", "virtual_key_id": "vk-{{ c.name }}"}{{ "," if not loop.last }}
+  {% endfor %}]

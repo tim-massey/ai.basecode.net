@@ -1,0 +1,10 @@
+---
+gateway_fqdn: aigw.basecode.net
+gateway_dir: /opt/gateway
+gateway_data_dir: /srv/data/bifrost
+
+# Pinned images. Renovate bumps the tags; keep the digest in step.
+gateway_bifrost_image: maximhq/bifrost:v2.7.0@sha256:5d36913face05d0c55119846fd4bba12f1f7f973b8db40a9df8ff606aad01bfc
+gateway_bifrost_uid: 1000
+gateway_caddy_version: 2.11.9
+gateway_caddy_dns_cloudflare_version: v0.2.4

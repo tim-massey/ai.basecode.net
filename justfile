@@ -17,6 +17,10 @@ plan stack: (tofu stack "plan")
 
 apply stack: (tofu stack "apply")
 
+# Copy cloud credentials (tofu outputs) into SOPS for Ansible
+sync-gateway-secrets:
+    scripts/sync-gateway-secrets.sh
+
 # Install Ansible collections
 galaxy:
     cd ansible && ansible-galaxy collection install -r requirements.yml

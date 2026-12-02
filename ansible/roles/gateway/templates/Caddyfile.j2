@@ -1,0 +1,17 @@
+# {{ ansible_managed }}
+{
+	admin off
+}
+
+{{ gateway_fqdn }} {
+	tls {
+		dns cloudflare {env.CF_API_TOKEN}
+	}
+	reverse_proxy 127.0.0.1:8080 {
+		# Long-running streamed completions
+		flush_interval -1
+		transport http {
+			read_timeout 15m
+		}
+	}
+}

@@ -1,0 +1,6 @@
+# {{ ansible_managed }}
+FROM caddy:{{ gateway_caddy_version }}-builder AS builder
+RUN xcaddy build --with github.com/caddy-dns/cloudflare@{{ gateway_caddy_dns_cloudflare_version }}
+
+FROM caddy:{{ gateway_caddy_version }}
+COPY --from=builder /usr/bin/caddy /usr/bin/caddy

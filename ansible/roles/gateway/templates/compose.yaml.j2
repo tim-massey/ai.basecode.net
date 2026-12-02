@@ -1,0 +1,27 @@
+# {{ ansible_managed }}
+name: gateway
+
+services:
+  bifrost:
+    image: {{ gateway_bifrost_image }}
+    restart: unless-stopped
+    env_file: gateway.env
+    ports:
+      # Localhost only: Caddy is the sole way in.
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - {{ gateway_data_dir }}:/app/data
+
+  caddy:
+    build: ./caddy
+    image: local/caddy-cloudflare:{{ gateway_caddy_version }}
+    restart: unless-stopped
+    # Host networking so the host's nftables rule (443 from the LAN only)
+    # applies; Docker-published ports would bypass it.
+    network_mode: host
+    env_file: gateway.env
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - /srv/data/caddy:/data
+    depends_on:
+      - bifrost

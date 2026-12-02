@@ -23,30 +23,32 @@ _Code written and validated, not yet applied. Needs the gateway's static IP._
 - [x] Ansible base role: Docker, nftables (443 from the LAN, SSH from the workstation)
 
 ## 4. Cloud stack (`tofu/cloud`)
-- [ ] AWS: IAM user allowed only to invoke Bedrock models (`ap-southeast-2`, `global.` profiles), its access key, and a US$100/month budget alert
-- [ ] GCP: new `aigw` project; project-scoped override of the SA-key-creation policies; service account with `roles/aiplatform.user` and its key; a US$50/month budget alert
-- [ ] Cloudflare: `aigw.basecode.net` A record pointing at the VM's IP; a DNS-edit token scoped to the zone, for Caddy
+_Code written and validated, not yet applied. See `docs/runbooks/cloud-bootstrap.md`._
+- [x] AWS: IAM user allowed only to invoke Bedrock models (`ap-southeast-2`, `global.` profiles), its access key, and a US$100/month budget alert
+- [x] GCP: new `aigw` project; project-scoped override of the SA-key-creation policies; service account with `roles/aiplatform.user` and its key; a US$50/month budget alert
+- [x] Cloudflare: `aigw.basecode.net` A record pointing at the VM's IP; a DNS-edit token scoped to the zone, for Caddy
 - [ ] Manual, documented: free-tier AI Studio key in a separate project with no billing, stored in SOPS
 
 ## 5. Bifrost and Caddy deployment
-- [ ] Caddy image with the Cloudflare DNS plugin, pinned
-- [ ] Compose project: Caddy on 443 with `network_mode: host` (so the nftables LAN-only rule applies; Docker-published ports bypass it), Bifrost on localhost only, image tags pinned
-- [ ] `config.json` rendered by Ansible, with `source_of_truth: "config.json"` (ADR 0001) and secrets referenced as `env.*`
-- [ ] Providers: Anthropic (passthrough only), Bedrock, Vertex (`global`), Gemini (AI Studio)
-- [ ] SQLite logs store on the data disk, `retention_days: 90`
+_Code written and linted, not yet deployed. config.json follows Bifrost's docs but hasn't been run through Bifrost itself._
+- [x] Caddy image with the Cloudflare DNS plugin, pinned
+- [x] Compose project: Caddy on 443 with `network_mode: host` (so the nftables LAN-only rule applies; Docker-published ports bypass it), Bifrost on localhost only, image tags pinned
+- [x] `config.json` rendered by Ansible, with `source_of_truth: "config.json"` (ADR 0001) and secrets referenced as `env.*`
+- [x] Providers: Anthropic (passthrough only), Bedrock, Vertex (`global`), Gemini (AI Studio)
+- [x] SQLite logs store on the data disk, `retention_days: 90`
 
 ## 6. Virtual Keys, Model Aliases and Clients
-- [ ] Model Aliases: `claude-opus`, `claude-sonnet`, `claude-haiku` → Bedrock `global.` 5.5; `gemini-pro` → Vertex `gemini-4-carbon`; `gemini-flash` → Vertex `gemini-4-hydrogen`
-- [ ] `enforce_auth_on_inference: true`
-- [ ] One Virtual Key per Client, each with a monthly budget:
-  - [ ] `claude-code`: all aliases plus Subscription Passthrough (ADR 0002)
-  - [ ] `opencode`, `aider`, and one per agent: all aliases
-  - [ ] `gemini-cli`, `agy`: Gemini (AI Studio) Provider only, all models
+- [x] Model Aliases: `claude-opus`, `claude-sonnet`, `claude-haiku` → Bedrock `global.` 5.5; `gemini-pro` → Vertex `gemini-4-carbon`; `gemini-flash` → Vertex `gemini-4-hydrogen`
+- [x] `enforce_auth_on_inference: true`
+- [x] One Virtual Key per Client, each with a monthly budget (values generated in `secrets/gateway.yaml`):
+  - [x] `claude-code`: all aliases plus Subscription Passthrough (ADR 0002)
+  - [x] `opencode`, `aider`, and one per agent: all aliases
+  - [x] `gemini-cli`, `agy`: Gemini (AI Studio) Provider only, all models
 - [ ] `clients/`: a setup snippet for each Client (env vars, which aliases to use) and the gateway-down escape hatch
 
 ## 7. Operations
 - [ ] Backup of the data disk (vzdump of that disk only)
-- [ ] Runbook: rebuilding the VM, rotating keys (AWS, GCP SA, AI Studio, Cloudflare, Virtual Keys), bumping a Model Alias
+- [ ] Runbook: rebuilding (key rotation is in `docs/runbooks/cloud-bootstrap.md`) the VM, rotating keys (AWS, GCP SA, AI Studio, Cloudflare, Virtual Keys), bumping a Model Alias
 
 ## Deferred
 Local models, a Cloudflare Tunnel for external access, subscription-sharing proxies, high availability and uptime monitoring.

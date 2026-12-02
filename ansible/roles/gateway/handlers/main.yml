@@ -1,0 +1,6 @@
+---
+- name: Restart gateway
+  community.docker.docker_compose_v2:
+    project_src: "{{ gateway_dir }}"
+    build: always
+    state: restarted

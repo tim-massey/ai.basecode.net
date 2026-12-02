@@ -1,0 +1,61 @@
+---
+- name: Load gateway secrets (decrypted on the controller only)
+  community.sops.load_vars:
+    file: "{{ item }}"
+  loop:
+    - "{{ playbook_dir }}/../../secrets/gateway.yaml"
+    - "{{ playbook_dir }}/../../secrets/gateway-cloud.yaml"
+  delegate_to: localhost
+  become: false
+  no_log: true
+
+- name: Create gateway directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner }}"
+    group: "{{ item.owner }}"
+    mode: "0750"
+  loop:
+    - { path: "{{ gateway_dir }}", owner: root }
+    - { path: "{{ gateway_dir }}/caddy", owner: root }
+    - { path: "{{ gateway_data_dir }}", owner: "{{ gateway_bifrost_uid }}" }
+    - { path: /srv/data/caddy, owner: root }
+
+- name: Render Bifrost config.json (the only source of truth, ADR 0001)
+  ansible.builtin.copy:
+    content: "{{ bifrost_config | to_nice_json(indent=2) }}\n"
+    dest: "{{ gateway_data_dir }}/config.json"
+    owner: "{{ gateway_bifrost_uid }}"
+    group: "{{ gateway_bifrost_uid }}"
+    mode: "0640"
+  notify: Restart gateway
+
+- name: Write secrets env file
+  ansible.builtin.template:
+    src: gateway.env.j2
+    dest: "{{ gateway_dir }}/gateway.env"
+    owner: root
+    group: root
+    mode: "0600"
+  no_log: true
+  notify: Restart gateway
+
+- name: Write Caddy image and site config
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ gateway_dir }}/{{ item.dest }}"
+    mode: "0644"
+  loop:
+    - { src: Caddyfile.j2, dest: caddy/Caddyfile }
+    - { src: caddy.Dockerfile.j2, dest: caddy/Dockerfile }
+    - { src: compose.yaml.j2, dest: compose.yaml }
+  notify: Restart gateway
+
+- name: Start the gateway
+  community.docker.docker_compose_v2:
+    project_src: "{{ gateway_dir }}"
+    build: policy
+    pull: policy
+    remove_orphans: true
+    state: present
