@@ -1,0 +1,28 @@
+#!/usr/sbin/nft -f
+# {{ ansible_managed }}
+flush ruleset
+
+table inet filter {
+  chain input {
+    type filter hook input priority 0; policy drop;
+
+    ct state established,related accept
+    ct state invalid drop
+    iif lo accept
+    meta l4proto { icmp, ipv6-icmp } accept
+
+    ip saddr { {{ admin_ssh_sources | join(', ') }} } tcp dport 22 accept
+{% if published_tcp_ports %}
+    ip saddr {{ lan_cidr }} tcp dport { {{ published_tcp_ports | join(', ') }} } accept
+{% endif %}
+  }
+
+  chain forward {
+    # Docker manages its own forward rules in the ip/ip6 tables.
+    type filter hook forward priority 0; policy accept;
+  }
+
+  chain output {
+    type filter hook output priority 0; policy accept;
+  }
+}

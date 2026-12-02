@@ -12,13 +12,15 @@ Vertical slices for the v1 **AI Gateway**, in order. Terms are as defined in `GL
 - [x] Renovate config covering image tags, OpenTofu providers, Ansible collections and mise tools
 
 ## 2. Proxmox access and Template
-- [ ] Manual, documented: dedicated Proxmox user, a role scoped to VM and storage operations, an API token stored in SOPS
-- [ ] `tofu/proxmox`: download the Debian 13 cloud image and create the cloud-init **Template**
+_Code written and validated, not yet applied._
+- [ ] Manual (`docs/runbooks/proxmox-bootstrap.md`): dedicated Proxmox user, a role scoped to VM and storage operations, an API token stored in SOPS
+- [x] `tofu/proxmox`: download the Debian 13 cloud image and create the cloud-init **Template**
 
 ## 3. Gateway Service VM
-- [ ] Clone the gateway **Service VM** from the Template with a static IP, your SSH key and qemu-guest-agent via cloud-init
-- [ ] A separate data disk for Bifrost state (the only part that gets backed up)
-- [ ] Ansible base role: Docker, nftables (443 from the LAN, SSH from the workstation)
+_Code written and validated, not yet applied. Needs the gateway's static IP._
+- [x] Clone the gateway **Service VM** from the Template with a static IP, your SSH key and qemu-guest-agent via cloud-init
+- [x] A separate data disk for Bifrost state (the only part that gets backed up)
+- [x] Ansible base role: Docker, nftables (443 from the LAN, SSH from the workstation)
 
 ## 4. Cloud stack (`tofu/cloud`)
 - [ ] AWS: IAM user allowed only to invoke Bedrock models (`ap-southeast-2`, `global.` profiles), its access key, and a US$100/month budget alert
@@ -28,7 +30,7 @@ Vertical slices for the v1 **AI Gateway**, in order. Terms are as defined in `GL
 
 ## 5. Bifrost and Caddy deployment
 - [ ] Caddy image with the Cloudflare DNS plugin, pinned
-- [ ] Compose project: Caddy on 443, Bifrost on localhost only, image tags pinned
+- [ ] Compose project: Caddy on 443 with `network_mode: host` (so the nftables LAN-only rule applies; Docker-published ports bypass it), Bifrost on localhost only, image tags pinned
 - [ ] `config.json` rendered by Ansible, with `source_of_truth: "config.json"` (ADR 0001) and secrets referenced as `env.*`
 - [ ] Providers: Anthropic (passthrough only), Bedrock, Vertex (`global`), Gemini (AI Studio)
 - [ ] SQLite logs store on the data disk, `retention_days: 90`

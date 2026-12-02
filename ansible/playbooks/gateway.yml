@@ -1,0 +1,7 @@
+---
+- name: Configure the gateway Service VM
+  hosts: gateway
+  become: true
+  roles:
+    - base
+    - docker

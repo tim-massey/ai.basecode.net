@@ -1,0 +1,11 @@
+---
+# LAN subnet allowed to reach published service ports.
+lan_cidr: 192.168.0.0/24
+
+# Hosts allowed to SSH in. Default is the workstation's current address;
+# reserve it in DHCP (or widen to lan_cidr) so it doesn't change under you.
+admin_ssh_sources:
+  - 192.168.0.126/32
+
+# Ports each Service VM publishes to the LAN; set per group.
+published_tcp_ports: []

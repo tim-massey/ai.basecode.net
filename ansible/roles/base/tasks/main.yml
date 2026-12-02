@@ -1,0 +1,49 @@
+---
+- name: Install base packages
+  ansible.builtin.apt:
+    name:
+      - qemu-guest-agent
+      - unattended-upgrades
+      - nftables
+      - ca-certificates
+      - curl
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Enable guest agent and automatic security updates
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop:
+    - qemu-guest-agent
+    - unattended-upgrades
+
+- name: Create filesystem on the data disk (only if blank)
+  community.general.filesystem:
+    dev: "{{ base_data_disk }}"
+    fstype: ext4
+    opts: -L data
+
+- name: Mount the data disk
+  ansible.posix.mount:
+    path: "{{ base_data_mount }}"
+    src: LABEL=data
+    fstype: ext4
+    opts: defaults,noatime
+    state: mounted
+
+- name: Install firewall rules
+  ansible.builtin.template:
+    src: nftables.conf.j2
+    dest: /etc/nftables.conf
+    mode: "0644"
+    validate: nft -c -f %s
+  notify: Reload nftables
+
+- name: Enable nftables
+  ansible.builtin.service:
+    name: nftables
+    state: started
+    enabled: true

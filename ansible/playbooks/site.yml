@@ -1,7 +1,3 @@
 ---
-- name: Configure all Service VMs
-  hosts: all
-  gather_facts: true
-  tasks:
-    - name: Check connectivity
-      ansible.builtin.ping:
+- name: Configure every Service VM
+  ansible.builtin.import_playbook: gateway.yml
