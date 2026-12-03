@@ -39,6 +39,10 @@ check:
 fmt:
     tofu fmt -recursive tofu
 
+# Bedrock model access: `just bedrock status|request anthropic.claude-haiku-5-5 ...` (see scripts/bedrock-access.sh)
+bedrock cmd +models:
+    scripts/bedrock-access.sh {{cmd}} {{models}}
+
 # Smoke-test the live gateway (TLS, auth, every Model Alias, Virtual Key scoping, passthrough)
 smoke *args:
     pytest -p no:cacheprovider tests/smoke {{args}}

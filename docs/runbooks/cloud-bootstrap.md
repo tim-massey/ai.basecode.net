@@ -17,16 +17,21 @@ Your Google account (the one `application-default login` used) needs:
 - on the organization: Project Creator and **Organization Policy Administrator** (for the project-scoped service-account-key exception)
 - on the billing account itself: **Billing Account User** (`roles/billing.user`). Without it, apply fails with `missing permission ... billing.resourceAssociations.create`. Check with `gcloud billing accounts get-iam-policy <id>`.
 
-AWS: Bedrock models are enabled per account on first use, but only when that first call comes from someone with AWS Marketplace permissions. The gateway's IAM user deliberately lacks them, so after `just apply cloud`, call each model once as your admin user (needs a payment method on the account; can take up to 15 minutes):
+AWS: each Bedrock model needs two things before the gateway's IAM user (which deliberately lacks Marketplace permissions) can call it:
+
+- its **Marketplace agreement** accepted by an admin;
+- **inference quotas** above 0. New Claude models start at 0 tokens per minute and need a quota increase, which AWS Support reviews (hours to days; a closed case is not an approval).
+
+After `just apply cloud`, and whenever a Model Alias moves to a new model:
 
 ```bash
-for m in haiku sonnet opus; do aws bedrock-runtime converse --region ap-southeast-2 \
-  --model-id global.anthropic.claude-$m-5-5 \
-  --messages '[{"role":"user","content":[{"text":"hi"}]}]' \
-  --inference-config maxTokens=8 --query 'output.message.content[0].text' --output text; done
+just bedrock request anthropic.claude-haiku-5-5 anthropic.claude-sonnet-5-5 anthropic.claude-opus-5-5
+just bedrock status  anthropic.claude-haiku-5-5 anthropic.claude-sonnet-5-5 anthropic.claude-opus-5-5
 ```
 
-Bumping a Model Alias to a new model needs the same one-off call for that model.
+Use base model ids (no `global.` prefix). The script (`scripts/bedrock-access.sh`) is safe to rerun. It uses `AWS_PROFILE` (default `root`) and ignores `AWS_BEARER_TOKEN_BEDROCK`, which would otherwise override the profile. `BEDROCK_TPM`, `BEDROCK_RPM` and `BEDROCK_SCOPE` (`global`, `geo`, `both`) change what it asks for. A model is ready when `status` shows `AVAILABLE` and a `Global …` tokens-per-minute value above 0.
+
+If the account's value is below the AWS default (often 0 on a new account while the default is millions), Service Quotas rejects any request at or below the default. `request` then prints the text for a manual Support Center case (Service limit increase > Amazon Bedrock) instead.
 
 ## 2. Cloudflare DNS token
 
