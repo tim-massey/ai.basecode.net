@@ -12,7 +12,7 @@ import httpx
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-GATEWAY_URL = os.environ.get("AIGW_URL", "https://aigw.basecode.net")
+GATEWAY_URL = os.environ.get("AIGW_URL", "https://ai.basecode.net")
 
 
 class Secret(str):

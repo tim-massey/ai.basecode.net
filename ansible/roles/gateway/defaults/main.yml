@@ -1,5 +1,5 @@
 ---
-gateway_fqdn: aigw.basecode.net
+gateway_fqdn: ai.basecode.net
 gateway_dir: /opt/gateway
 gateway_data_dir: /srv/data/bifrost
 

@@ -60,7 +60,7 @@ variable "dns_zone" {
 
 variable "gateway_hostname" {
   type    = string
-  default = "aigw"
+  default = "ai"
 }
 
 variable "gateway_ip" {

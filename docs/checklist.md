@@ -26,7 +26,7 @@ _Code written and validated, not yet applied. Needs the gateway's static IP._
 _Code written and validated, not yet applied. See `docs/runbooks/cloud-bootstrap.md`._
 - [x] AWS: IAM user allowed only to invoke Bedrock models (`ap-southeast-2`, `global.` profiles), its access key, and a US$100/month budget alert
 - [x] GCP: new `aigw` project; project-scoped override of the SA-key-creation policies; service account with `roles/aiplatform.user` and its key; a US$50/month budget alert
-- [x] Cloudflare: `aigw.basecode.net` A record pointing at the VM's IP (managed by OpenTofu)
+- [x] Cloudflare: `ai.basecode.net` A record pointing at the VM's IP (managed by OpenTofu)
 - [ ] Manual, documented: zone-scoped DNS token (shared by OpenTofu and Caddy)
 - [ ] Manual, documented: free-tier AI Studio key in a separate project with no billing, stored in SOPS
 

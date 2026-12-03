@@ -10,12 +10,12 @@ Gemini on the free-tier AI Studio key through the gateway's Gemini API route, on
 
 ```bash
 GEMINI_API_KEY=<gemini-cli Virtual Key>
-GOOGLE_GEMINI_BASE_URL=https://aigw.basecode.net/genai
+GOOGLE_GEMINI_BASE_URL=https://ai.basecode.net/genai
 ```
 
 In gemini-cli choose **Use Gemini API Key** (not "Login with Google" or Vertex AI). gemini-cli reads the first `.env` it finds walking up from the current directory, so a project `.env` can override this one.
 
-Models need the provider prefix: `gemini --model gemini/<model>`, e.g. one listed by `GET https://aigw.basecode.net/v1/models` with this key.
+Models need the provider prefix: `gemini --model gemini/<model>`, e.g. one listed by `GET https://ai.basecode.net/v1/models` with this key.
 
 ## Escape hatch
 

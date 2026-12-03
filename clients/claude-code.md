@@ -7,7 +7,7 @@ Uses your Claude **Subscription** through the gateway (**Subscription Passthroug
 Add to your shell profile (`~/.zshrc`) on each machine:
 
 ```bash
-export ANTHROPIC_BASE_URL=https://aigw.basecode.net/anthropic
+export ANTHROPIC_BASE_URL=https://ai.basecode.net/anthropic
 export ANTHROPIC_CUSTOM_HEADERS="x-bf-vk: <claude-code Virtual Key>"
 ```
 

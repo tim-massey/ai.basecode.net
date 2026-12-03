@@ -22,7 +22,7 @@ export AIGW_VK_OPENCODE=<opencode Virtual Key>
       "npm": "@ai-sdk/openai-compatible",
       "name": "aigw",
       "options": {
-        "baseURL": "https://aigw.basecode.net/v1",
+        "baseURL": "https://ai.basecode.net/v1",
         "apiKey": "{env:AIGW_VK_OPENCODE}"
       },
       "models": {

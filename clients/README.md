@@ -16,7 +16,7 @@ On other machines, paste the key in by hand. Virtual Keys only work against the 
 | gemini-cli | `/genai` (Gemini API) | `gemini/*` (free-tier AI Studio key) | [gemini-cli.md](gemini-cli.md) |
 | Antigravity CLI (`agy`) | `/genai` (Gemini API) | `gemini/*` (free-tier AI Studio key) | [agy.md](agy.md) |
 
-Model names are always `<provider>/<Model Alias>`, e.g. `bedrock/claude-sonnet`. `GET https://aigw.basecode.net/v1/models` with a Client's key lists exactly what that key may use.
+Model names are always `<provider>/<Model Alias>`, e.g. `bedrock/claude-sonnet`. `GET https://ai.basecode.net/v1/models` with a Client's key lists exactly what that key may use.
 
 ## When the gateway is down
 

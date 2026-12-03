@@ -7,7 +7,7 @@ Pay-per-token Claude (Bedrock) and Gemini (Vertex) through the gateway's OpenAI-
 Shell profile:
 
 ```bash
-export OPENAI_API_BASE=https://aigw.basecode.net/v1
+export OPENAI_API_BASE=https://ai.basecode.net/v1
 export OPENAI_API_KEY=<aider Virtual Key>
 ```
 

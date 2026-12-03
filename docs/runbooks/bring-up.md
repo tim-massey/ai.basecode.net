@@ -13,14 +13,14 @@ The whole order, start to finish. Each step links to the runbook with the detail
    just init cloud && just apply cloud
    just sync-gateway-secrets
    ```
-   Check: `dig +short aigw.basecode.net` returns the gateway IP.
+   Check: `dig +short ai.basecode.net` returns the gateway IP.
 4. **AI Studio key**: `sops edit secrets/gateway.yaml` and replace `ai_studio_api_key` (cloud-bootstrap.md step 5).
 5. **Deploy the gateway**
    ```bash
    just galaxy                 # once, or after requirements.yml changes
    just deploy gateway
    ```
-   Check: `curl -s -o /dev/null -w '%{http_code}\n' https://aigw.basecode.net/v1/chat/completions` returns 401 (TLS works, auth enforced).
+   Check: `curl -s -o /dev/null -w '%{http_code}\n' https://ai.basecode.net/v1/chat/completions` returns 401 (TLS works, auth enforced).
 6. **Smoke test**: `just smoke` (TLS, auth, every Model Alias, Virtual Key scoping, Subscription Passthrough). Then confirm the requests show in the Bifrost UI logs.
 7. **Clients**: point each tool at the gateway (`clients/`, slice 6).
 

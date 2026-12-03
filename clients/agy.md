@@ -11,7 +11,7 @@ Gemini on the free-tier AI Studio key through the gateway's Gemini API route, on
 Shell profile:
 
 ```bash
-export AGY_LLM_GATEWAY_URL=https://aigw.basecode.net/genai
+export AGY_LLM_GATEWAY_URL=https://ai.basecode.net/genai
 export AGY_LLM_GATEWAY_API_KEY=<agy Virtual Key>
 export AGY_LLM_GATEWAY_MODELS=gemini/<model>     # comma-separated; what /model offers
 ```
