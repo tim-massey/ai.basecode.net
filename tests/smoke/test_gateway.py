@@ -94,3 +94,53 @@ def test_claude_code_subscription_passthrough(virtual_keys):
     )
     assert result.returncode == 0, result.stderr
     assert "pong" in result.stdout.lower(), result.stdout
+
+
+# --- Each Client's own route and auth style (clients/) ----------------------
+
+
+def test_openai_route_accepts_bearer_key(gateway, virtual_keys):
+    # OpenCode and Aider send the Virtual Key as a Bearer token.
+    response = gateway.post(
+        "/v1/chat/completions",
+        headers={"Authorization": f"Bearer {virtual_keys['opencode']}"},
+        json={
+            "model": "bedrock/claude-haiku",
+            "max_tokens": 1024,
+            "messages": [{"role": "user", "content": "Reply with the single word: pong"}],
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert reply_text(response).strip(), response.text
+
+
+def test_models_list_shows_exactly_the_keys_aliases(gateway, virtual_keys):
+    response = gateway.get(
+        "/v1/models", headers={"Authorization": f"Bearer {virtual_keys['opencode']}"}
+    )
+    assert response.status_code == 200, response.text
+    assert sorted(m["id"] for m in response.json()["data"]) == sorted(ALIASES)
+
+
+def genai(client, key, model):
+    # gemini-cli and agy speak the Gemini API and send the key as x-goog-api-key.
+    return client.post(
+        f"/genai/v1beta/models/{model}:generateContent",
+        headers={"x-goog-api-key": key},
+        json={"contents": [{"role": "user", "parts": [{"text": "Reply with the single word: pong"}]}]},
+    )
+
+
+def test_genai_route_answers(gateway, virtual_keys):
+    response = genai(gateway, virtual_keys["opencode"], "vertex/gemini-flash")
+    assert response.status_code == 200, response.text
+    parts = response.json()["candidates"][0]["content"]["parts"]
+    assert any(p.get("text", "").strip() for p in parts), response.text
+
+
+@pytest.mark.parametrize("client", ["gemini-cli", "agy"])
+def test_free_tier_clients_answer_on_genai(gateway, gateway_secrets, virtual_keys, client):
+    if "CHANGE_ME" in gateway_secrets.get("ai_studio_api_key", "CHANGE_ME"):
+        pytest.skip("ai_studio_api_key is still the placeholder in secrets/gateway.yaml")
+    response = genai(gateway, virtual_keys[client], AI_STUDIO_MODEL)
+    assert response.status_code == 200, response.text

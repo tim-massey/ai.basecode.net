@@ -1,0 +1,23 @@
+# Clients
+
+How to point each **Client** at the gateway. Every Client has its own **Virtual Key**; get it on a machine with the repo and age key:
+
+```bash
+just client-key <client>      # e.g. just client-key opencode
+```
+
+On other machines, paste the key in by hand. Virtual Keys only work against the gateway, which only accepts connections from the LAN.
+
+| Client | Gateway route | Models it may use | Setup |
+|---|---|---|---|
+| Claude Code | `/anthropic` | Your Claude **Subscription** (Passthrough), plus `bedrock/claude-*` | [claude-code.md](claude-code.md) |
+| OpenCode | `/v1` (OpenAI-compatible) | `bedrock/claude-{opus,sonnet,haiku}`, `vertex/gemini-{pro,flash}` | [opencode.md](opencode.md) |
+| Aider | `/v1` (OpenAI-compatible) | same as OpenCode | [aider.md](aider.md) |
+| gemini-cli | `/genai` (Gemini API) | `gemini/*` (free-tier AI Studio key) | [gemini-cli.md](gemini-cli.md) |
+| Antigravity CLI (`agy`) | `/genai` (Gemini API) | `gemini/*` (free-tier AI Studio key) | [agy.md](agy.md) |
+
+Model names are always `<provider>/<Model Alias>`, e.g. `bedrock/claude-sonnet`. `GET https://aigw.basecode.net/v1/models` with a Client's key lists exactly what that key may use.
+
+## When the gateway is down
+
+Each page has an **escape hatch**: how to run that Client directly against its Provider until the gateway is back. Check the gateway first with `just smoke`.

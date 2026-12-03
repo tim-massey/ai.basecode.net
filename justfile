@@ -42,3 +42,7 @@ fmt:
 # Smoke-test the live gateway (TLS, auth, every Model Alias, Virtual Key scoping, passthrough)
 smoke *args:
     pytest -p no:cacheprovider tests/smoke {{args}}
+
+# Print one Client's Virtual Key, e.g. `just client-key opencode` (see clients/)
+client-key client:
+    @sops decrypt --extract '["virtual_keys"]["{{client}}"]' {{secrets}}/gateway.yaml

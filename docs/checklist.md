@@ -45,7 +45,9 @@ _Code written and linted, not yet deployed. config.json follows Bifrost's docs b
   - [x] `claude-code`: all aliases plus Subscription Passthrough (ADR 0002)
   - [x] `opencode`, `aider`, and one per agent: all aliases
   - [x] `gemini-cli`, `agy`: Gemini (AI Studio) Provider only, all models
-- [ ] `clients/`: a setup snippet for each Client (env vars, which aliases to use) and the gateway-down escape hatch
+- [x] `clients/`: setup for each Client (env vars, which aliases to use) and the gateway-down escape hatch; `just client-key <client>`
+  - [x] Verified: Claude Code (passthrough and `bedrock/*`), the `/v1` Bearer route (OpenCode, Aider), `agy` gateway mode on `/genai`
+  - [ ] Verify gemini-cli and `agy` on the free tier once the AI Studio key is set; install and try OpenCode and Aider
 
 ## 7. Operations
 - [ ] Backup of the data disk (vzdump of that disk only)
