@@ -4,7 +4,7 @@ locals {
     gateway = {
       vm_id        = 110
       cores        = 2
-      memory_mb    = 4096
+      memory_mb    = 2048
       os_disk_gb   = 16
       data_disk_gb = 20
       ipv4_cidr    = var.gateway_ipv4_cidr
