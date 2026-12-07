@@ -4,8 +4,16 @@
 
 # One Virtual Key per Client (a tool, not a machine). Each gets a monthly budget.
 # Values live in secrets/gateway.yaml under virtual_keys.<name>.
+# `just client-add <name>` creates the key and appends a Client to gateway_clients.
 claude_aliases: [claude-opus, claude-sonnet, claude-haiku]
 gemini_aliases: [gemini-pro, gemini-flash]
+
+# A Client without `providers` may use every model on every provider.
+gateway_default_providers:
+  - { provider: anthropic, allowed_models: ["*"] }
+  - { provider: bedrock, allowed_models: ["*"] }
+  - { provider: vertex, allowed_models: ["*"] }
+  - { provider: gemini, allowed_models: ["*"] }
 
 gateway_clients:
   - name: claude-code
@@ -35,6 +43,9 @@ gateway_clients:
     budget_usd: 10
     providers:
       - { provider: gemini, allowed_models: ["*"] }
+  - name: jobs-kg
+    budget_usd: 10
+    # No providers: every model (gateway_default_providers).
 
 bifrost_config:
   source_of_truth: config.json
@@ -122,7 +133,7 @@ bifrost_virtual_keys_json: >-
   [{% for c in gateway_clients %}
   {"id": "vk-{{ c.name }}", "name": "{{ c.name }}",
    "value": "env.VK_{{ c.name | upper | replace('-', '_') }}", "is_active": true,
-   "provider_configs": [{% for p in c.providers %}
+   "provider_configs": [{% for p in c.providers | default(gateway_default_providers) %}
      {"provider": "{{ p.provider }}", "allowed_models": {{ p.allowed_models | to_json }},
       "key_ids": ["*"], "weight": 1}{{ "," if not loop.last }}{% endfor %}]}{{ "," if not loop.last }}
   {% endfor %}]
