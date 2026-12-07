@@ -2,7 +2,8 @@
 # Bifrost's config.json, rendered verbatim by the gateway role.
 # Secrets are env.* references resolved from gateway.env on the VM.
 
-# One Virtual Key per Client (a tool, not a machine). Each gets a monthly budget.
+# One Virtual Key per Client (a tool, not a machine). Each gets a budget that
+# resets every `budget_reset` (Bifrost duration, e.g. 1h, 1d, 1M; default 1M).
 # Values live in secrets/gateway.yaml under virtual_keys.<name>.
 # `just client-add <name>` creates the key and appends a Client to gateway_clients.
 claude_aliases: [claude-opus, claude-sonnet, claude-haiku]
@@ -18,6 +19,7 @@ gateway_default_providers:
 gateway_clients:
   - name: claude-code
     budget_usd: 30
+    budget_reset: 1h
     # Subscription Passthrough (ADR 0002) plus the pay-per-token aliases.
     providers:
       - { provider: anthropic, allowed_models: ["*"] }
@@ -141,5 +143,5 @@ bifrost_virtual_keys_json: >-
 bifrost_budgets_json: >-
   [{% for c in gateway_clients %}
   {"id": "budget-{{ c.name }}", "max_limit": {{ c.budget_usd }},
-   "reset_duration": "1M", "virtual_key_id": "vk-{{ c.name }}"}{{ "," if not loop.last }}
+   "reset_duration": "{{ c.budget_reset | default('1M') }}", "virtual_key_id": "vk-{{ c.name }}"}{{ "," if not loop.last }}
   {% endfor %}]
