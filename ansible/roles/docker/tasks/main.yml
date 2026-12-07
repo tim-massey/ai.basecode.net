@@ -25,6 +25,13 @@
     state: present
     update_cache: true
 
+- name: Configure the Docker daemon's DNS resolvers
+  ansible.builtin.copy:
+    dest: /etc/docker/daemon.json
+    content: "{{ {'dns': docker_dns_servers} | to_nice_json }}\n"
+    mode: "0644"
+  notify: Restart Docker
+
 - name: Enable Docker
   ansible.builtin.service:
     name: docker

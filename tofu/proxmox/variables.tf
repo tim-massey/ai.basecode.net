@@ -69,9 +69,10 @@ variable "lan_gateway" {
 }
 
 variable "dns_servers" {
+  # Not the router (192.168.0.1): its DNS forwarder answers REFUSED.
   description = "DNS resolvers for Service VMs"
   type        = list(string)
-  default     = ["192.168.0.1"]
+  default     = ["1.1.1.1", "1.0.0.1"]
 }
 
 variable "admin_user" {

@@ -1,2 +1,7 @@
 ---
 docker_apt_arch: amd64
+# Resolvers for containers on Docker networks, instead of the host's
+# resolver. Containers with network_mode: host still use the host's.
+docker_dns_servers:
+  - 1.1.1.1
+  - 1.0.0.1
