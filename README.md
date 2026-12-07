@@ -85,7 +85,9 @@ Bring-up order is in [docs/runbooks/bring-up.md](docs/runbooks/bring-up.md): Pro
 | `just plan <stack>` / `just apply <stack>` | OpenTofu for `proxmox` or `cloud` |
 | `just deploy gateway` | Configure the gateway VM with Ansible |
 | `just smoke` | Test TLS, auth, every Model Alias, Virtual Key scoping and passthrough |
-| `just client-key <client>` | Print a Client's Virtual Key |
+| `just client-show <client>` | Print a Client's Virtual Key |
+| `just client-add <name> [budget]` | Create a Virtual Key for a new Client (all models, default $30/month) and add it to the gateway config |
+| `just client-remove <name>` | Remove a Client's Virtual Key and its gateway config entry |
 | `just bedrock status\|request ...` | Bedrock model agreements and quotas |
 | `just check` | Format and lint checks (same as CI) |
 

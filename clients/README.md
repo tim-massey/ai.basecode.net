@@ -3,7 +3,9 @@
 How to point each **Client** at the gateway. Every Client has its own **Virtual Key**; get it on a machine with the repo and age key:
 
 ```bash
-just client-key <client>      # e.g. just client-key opencode
+just client-show <client>           # e.g. just client-show opencode
+just client-add <client> [budget]   # new Client, all models, default $30/month
+just client-remove <client>         # delete its key and config entry
 ```
 
 On other machines, paste the key in by hand. Virtual Keys only work against the gateway, which only accepts connections from the LAN.
