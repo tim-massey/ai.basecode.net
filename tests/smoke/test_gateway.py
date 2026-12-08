@@ -17,6 +17,9 @@ ALIASES = [
     "vertex/gemini-pro",
 ]
 AI_STUDIO_MODEL = os.environ.get("AIGW_AI_STUDIO_MODEL", "gemini/gemini-4-hydrogen")
+OPENAI_CHAT_ALIASES = ["openai/gpt-luna", "openai/gpt-terra", "openai/gpt-sol", "openai/gpt-astra"]
+# No standard Client uses OpenAI; test with one that has every model (gateway_default_providers).
+OPENAI_CLIENT = os.environ.get("AIGW_OPENAI_CLIENT", "jobs-kg")
 
 
 def reply_text(response) -> str:
@@ -61,11 +64,40 @@ def test_ai_studio_answers_for_gemini_cli(gateway, gateway_secrets, virtual_keys
     assert reply_text(response).strip(), response.text
 
 
+@pytest.fixture
+def openai_key(virtual_keys):
+    if OPENAI_CLIENT not in virtual_keys:
+        pytest.skip(f"no Virtual Key for {OPENAI_CLIENT}; set AIGW_OPENAI_CLIENT")
+    return virtual_keys[OPENAI_CLIENT]
+
+
+@pytest.mark.parametrize("model", OPENAI_CHAT_ALIASES)
+def test_openai_alias_answers(gateway, openai_key, model):
+    response = chat(gateway, openai_key, model)
+    assert response.status_code == 200, response.text
+    assert reply_text(response).strip(), response.text
+
+
+def test_openai_embedding_answers(gateway, openai_key):
+    response = gateway.post(
+        "/v1/embeddings",
+        headers={"Authorization": f"Bearer {openai_key}"},
+        json={"model": "openai/text-embedding-3-small", "input": "pong"},
+    )
+    assert response.status_code == 200, response.text
+    assert len(response.json()["data"][0]["embedding"]) == 1536, response.text
+
+
 # --- Virtual Key scoping ----------------------------------------------------
 
 
 def test_pay_per_token_client_cannot_use_ai_studio(gateway, virtual_keys):
     response = chat(gateway, virtual_keys["opencode"], AI_STUDIO_MODEL)
+    assert 400 <= response.status_code < 500, response.text
+
+
+def test_pay_per_token_client_cannot_use_openai(gateway, virtual_keys):
+    response = chat(gateway, virtual_keys["opencode"], "openai/gpt-luna")
     assert 400 <= response.status_code < 500, response.text
 
 

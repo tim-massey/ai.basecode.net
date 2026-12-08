@@ -73,8 +73,19 @@ In a separate Google Cloud project **with no billing**, create a key at aistudio
 sops secrets/gateway.yaml   # replace ai_studio_api_key
 ```
 
+## 6. OpenAI key (pay-per-token)
+
+Create a project API key at platform.openai.com (set a monthly limit on the project), then:
+
+```bash
+sops secrets/gateway.yaml   # set openai_api_key
+```
+
+It goes in `gateway.yaml`, not `gateway-cloud.yaml`: `just sync-gateway-secrets` rewrites that file from OpenTofu outputs.
+
 ## Rotation
 
 - Bedrock / Vertex: `just tofu cloud apply -replace=aws_iam_access_key.bifrost` (or `google_service_account_key.bifrost`), then `just sync-gateway-secrets` and `just deploy gateway`.
 - Cloudflare: roll the token in the dashboard (API Tokens → Roll), update `TF_VAR_cloudflare_api_token` with `sops edit secrets/cloud.yaml`, then `just sync-gateway-secrets` and `just deploy gateway`.
+- OpenAI: create a new key, replace `openai_api_key` with `sops secrets/gateway.yaml`, `just deploy gateway`, then revoke the old key.
 - A Virtual Key: change its value in `secrets/gateway.yaml`, `just deploy gateway`, update that Client.

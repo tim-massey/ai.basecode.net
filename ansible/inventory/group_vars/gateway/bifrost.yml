@@ -15,6 +15,7 @@ gateway_default_providers:
   - { provider: bedrock, allowed_models: ["*"] }
   - { provider: vertex, allowed_models: ["*"] }
   - { provider: gemini, allowed_models: ["*"] }
+  - { provider: openai, allowed_models: ["*"] }
 
 gateway_clients:
   - name: claude-code
@@ -119,6 +120,21 @@ bifrost_config:
           value: env.GEMINI_API_KEY
           models: ["*"]
           weight: 1.0
+
+    openai:
+      keys:
+        - name: openai-payg
+          value: env.OPENAI_API_KEY
+          models: ["*"]
+          weight: 1.0
+          aliases:
+            gpt-astra: gpt-6.2-astra    # flagship, complex reasoning and coding
+            gpt-sol: gpt-6.2-sol        # balanced intelligence and cost
+            gpt-terra: gpt-6.1-terra    # fast; vision, computer use, writing
+            gpt-luna: gpt-6-luna        # cheapest, high-volume
+            # Embeddings keep the exact model name: vectors from different models
+            # are not comparable, so this alias must never be remapped.
+            text-embedding-3-small: text-embedding-3-small
 
   governance:
     auth_config:
