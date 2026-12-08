@@ -17,6 +17,7 @@ On other machines, paste the key in by hand. Virtual Keys only work against the 
 | Aider | `/v1` (OpenAI-compatible) | same as OpenCode | [aider.md](aider.md) |
 | gemini-cli | `/genai` (Gemini API) | `gemini/*` (free-tier AI Studio key) | [gemini-cli.md](gemini-cli.md) |
 | Antigravity CLI (`agy`) | `/genai` (Gemini API) | `gemini/*` (free-tier AI Studio key) | [agy.md](agy.md) |
+| sensory-quest | `/v1` (OpenAI-compatible, incl. `/v1/audio/speech`) | `elevenlabs/*` speech and sound effects, any `vertex/*` and `bedrock/*` model | [sensory-quest.md](sensory-quest.md) |
 
 Model names are always `<provider>/<Model Alias>`, e.g. `bedrock/claude-sonnet`. `GET https://ai.basecode.net/v1/models` with a Client's key lists exactly what that key may use.
 

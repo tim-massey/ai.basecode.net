@@ -1,4 +1,4 @@
-# ai.basecode.net
+# aigw
 
 A self-hosted **AI Gateway** for a homelab. One endpoint on the LAN, `https://ai.basecode.net`, fronts several LLM providers so every coding tool shares the same URL, per-tool credentials, budgets and usage logs. The gateway is [Bifrost](https://github.com/maximhq/bifrost) behind Caddy, running on a Proxmox VM. Infrastructure, configuration and secrets are all managed as code in this repo.
 
@@ -34,6 +34,7 @@ C4Context
 
     System_Ext(anthropic, "Anthropic API", "Claude Subscription, passthrough only")
     System_Ext(openai, "OpenAI API", "GPT and embeddings, pay-per-token")
+    System_Ext(elevenlabs, "ElevenLabs API", "Speech and sound effects, pay-per-use")
 
     Rel(user, cc, "Uses")
     Rel(user, oc, "Uses")
@@ -48,6 +49,7 @@ C4Context
     Rel(gw, studio, "generateContent", "AI Studio Provider Key")
     Rel(gw, anthropic, "Forwards Client's own token", "Passthrough")
     Rel(gw, openai, "Chat, embeddings", "OpenAI Provider Key")
+    Rel(gw, elevenlabs, "Text-to-speech, sound generation", "ElevenLabs Provider Key")
     Rel(gw, local, "OpenAI-compatible", "Deferred")
 
     UpdateRelStyle(gw, local, $lineColor="grey", $textColor="grey")

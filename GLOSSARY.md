@@ -11,7 +11,7 @@ Run a self-hosted **AI Gateway** (Bifrost) on the local network so that coding *
 | Term | Meaning |
 |---|---|
 | **AI Gateway** | The Bifrost instance: one OpenAI/Anthropic-compatible HTTP endpoint on the LAN that routes requests to upstream LLM **Providers**. |
-| **Provider** | An upstream LLM API that the gateway forwards to (e.g. Anthropic, AWS Bedrock, GCP Vertex AI, the Gemini API, OpenAI, a local model server). |
+| **Provider** | An upstream LLM API that the gateway forwards to (e.g. Anthropic, AWS Bedrock, GCP Vertex AI, the Gemini API, OpenAI, ElevenLabs, a local model server). |
 | **Client** | One tool that sends LLM requests through the gateway, regardless of which machine it runs on: Claude Code, OpenCode, Aider, gemini-cli, the Antigravity CLI, or a single standalone agent. _Avoid_: user, machine. |
 | **Proxmox Host** | The single physical Proxmox server on the LAN. Managed by hand except where automating it is trivial. |
 | **Service VM** | A Debian VM cloned from a **Template** that runs exactly one service, together with the containers that exist only to support it (e.g. the gateway VM runs Bifrost plus the Caddy proxy that terminates TLS for it). Configured from this repo. |

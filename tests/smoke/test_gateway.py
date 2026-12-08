@@ -88,6 +88,50 @@ def test_openai_embedding_answers(gateway, openai_key):
     assert len(response.json()["data"][0]["embedding"]) == 1536, response.text
 
 
+# --- ElevenLabs speech and sound effects (clients/sensory-quest.md) ---------
+# Same requests and auth style as the sensory-quest app: Bearer key, /v1/audio/speech.
+
+SPEECH_MODEL = "elevenlabs/eleven_multilingual_v2"
+SOUND_MODEL = "elevenlabs/eleven_text_to_sound_v3"
+PREMADE_VOICE = "21m00Tcm4TlvDq8ikWAM"
+
+
+def audio_speech(client, key, body):
+    return client.post("/v1/audio/speech", headers={"Authorization": f"Bearer {key}"}, json=body)
+
+
+def is_mp3(data: bytes) -> bool:
+    # An ID3 tag or an MPEG audio frame sync.
+    return data[:3] == b"ID3" or (len(data) > 1 and data[0] == 0xFF and data[1] & 0xE0 == 0xE0)
+
+
+def test_elevenlabs_speech_returns_mp3(gateway, virtual_keys):
+    response = audio_speech(gateway, virtual_keys["sensory-quest"], {
+        "model": SPEECH_MODEL, "input": "Hello, Pip.", "voice": PREMADE_VOICE,
+        "speed": 1.0, "seed": 1, "response_format": "mp3",
+    })
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"] == "audio/mpeg"
+    assert is_mp3(response.content)
+
+
+def test_elevenlabs_sound_effect_returns_mp3(gateway, virtual_keys):
+    response = audio_speech(gateway, virtual_keys["sensory-quest"], {
+        "model": SOUND_MODEL, "input": "a single soft bell chime",
+        "duration_seconds": 1.0, "response_format": "mp3",
+    })
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"] == "audio/mpeg"
+    assert is_mp3(response.content)
+
+
+def test_elevenlabs_upstream_error_is_an_http_error(gateway, virtual_keys):
+    response = audio_speech(gateway, virtual_keys["sensory-quest"], {
+        "model": SPEECH_MODEL, "input": "Hello.", "voice": "doesnotexist", "response_format": "mp3",
+    })
+    assert 400 <= response.status_code < 600, response.text
+
+
 # --- Virtual Key scoping ----------------------------------------------------
 
 
@@ -98,6 +142,13 @@ def test_pay_per_token_client_cannot_use_ai_studio(gateway, virtual_keys):
 
 def test_pay_per_token_client_cannot_use_openai(gateway, virtual_keys):
     response = chat(gateway, virtual_keys["opencode"], "openai/gpt-luna")
+    assert 400 <= response.status_code < 500, response.text
+
+
+def test_other_clients_cannot_use_elevenlabs(gateway, virtual_keys):
+    response = audio_speech(gateway, virtual_keys["opencode"], {
+        "model": SOUND_MODEL, "input": "a bell", "duration_seconds": 1.0, "response_format": "mp3",
+    })
     assert 400 <= response.status_code < 500, response.text
 
 

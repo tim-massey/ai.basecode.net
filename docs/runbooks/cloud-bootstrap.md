@@ -83,9 +83,20 @@ sops secrets/gateway.yaml   # set openai_api_key
 
 It goes in `gateway.yaml`, not `gateway-cloud.yaml`: `just sync-gateway-secrets` rewrites that file from OpenTofu outputs.
 
+## 7. ElevenLabs key (speech and sound effects)
+
+Create an API key at elevenlabs.io (Developers → API Keys) for the gateway only. Allow just Text to Speech and Sound Effects, and set a credit limit on it. Then:
+
+```bash
+sops secrets/gateway.yaml   # set elevenlabs_api_key
+```
+
+Like the OpenAI key, it goes in `gateway.yaml`. Only the `sensory-quest` Client may use it (see `clients/sensory-quest.md`).
+
 ## Rotation
 
 - Bedrock / Vertex: `just tofu cloud apply -replace=aws_iam_access_key.bifrost` (or `google_service_account_key.bifrost`), then `just sync-gateway-secrets` and `just deploy gateway`.
 - Cloudflare: roll the token in the dashboard (API Tokens → Roll), update `TF_VAR_cloudflare_api_token` with `sops edit secrets/cloud.yaml`, then `just sync-gateway-secrets` and `just deploy gateway`.
 - OpenAI: create a new key, replace `openai_api_key` with `sops secrets/gateway.yaml`, `just deploy gateway`, then revoke the old key.
+- ElevenLabs: the same as OpenAI, with `elevenlabs_api_key`.
 - A Virtual Key: change its value in `secrets/gateway.yaml`, `just deploy gateway`, update that Client.

@@ -35,7 +35,7 @@ _Code written and linted, not yet deployed. config.json follows Bifrost's docs b
 - [x] Caddy image with the Cloudflare DNS plugin, pinned
 - [x] Compose project: Caddy on 443 with `network_mode: host` (so the nftables LAN-only rule applies; Docker-published ports bypass it), Bifrost on localhost only, image tags pinned
 - [x] `config.json` rendered by Ansible, with `source_of_truth: "config.json"` (ADR 0001) and secrets referenced as `env.*`
-- [x] Providers: Anthropic (passthrough only), Bedrock, Vertex (`global`), Gemini (AI Studio), OpenAI (pay-per-token)
+- [x] Providers: Anthropic (passthrough only), Bedrock, Vertex (`global`), Gemini (AI Studio), OpenAI (pay-per-token), ElevenLabs (speech and sound effects, sensory-quest only)
 - [x] SQLite logs store on the data disk, `retention_days: 90`
 
 ## 6. Virtual Keys, Model Aliases and Clients

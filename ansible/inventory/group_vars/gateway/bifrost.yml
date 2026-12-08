@@ -8,6 +8,9 @@
 # `just client-add <name>` creates the key and appends a Client to gateway_clients.
 claude_aliases: [claude-opus, claude-sonnet, claude-haiku]
 gemini_aliases: [gemini-pro, gemini-flash]
+# ElevenLabs models the gateway serves. eleven_text_to_sound_* models go to
+# ElevenLabs' sound-generation API; the rest are text-to-speech.
+elevenlabs_models: [eleven_multilingual_v2, eleven_v4, eleven_text_to_sound_v3]
 
 # A Client without `providers` may use every model on every provider.
 gateway_default_providers:
@@ -49,6 +52,14 @@ gateway_clients:
   - name: jobs-kg
     budget_usd: 10
     # No providers: every model (gateway_default_providers).
+  # Audio story app (clients/sensory-quest.md): ElevenLabs speech and sound
+  # effects, plus raw Vertex/Bedrock model ids for its agents.
+  - name: sensory-quest
+    budget_usd: 30
+    providers:
+      - { provider: elevenlabs, allowed_models: "{{ elevenlabs_models }}" }
+      - { provider: vertex, allowed_models: ["*"] }
+      - { provider: bedrock, allowed_models: ["*"] }
 
 bifrost_config:
   source_of_truth: config.json
@@ -136,6 +147,22 @@ bifrost_config:
             # are not comparable, so this alias must never be remapped.
             text-embedding-3-small: text-embedding-3-small
 
+    # Pay-per-use. Speech and sound effects both arrive on /v1/audio/speech.
+    # Only sensory-quest may use it (not in gateway_default_providers).
+    elevenlabs:
+      keys:
+        - name: elevenlabs-payg
+          value: env.ELEVENLABS_API_KEY
+          models: "{{ elevenlabs_models }}"
+          weight: 1.0
+      # No other audio provider, so Bifrost's retries are the only resilience.
+      # 120 s per attempt matches the app's own HTTP timeout (long lines, 20 s beds).
+      network_config:
+        default_request_timeout_in_seconds: 120
+        max_retries: 3
+        retry_backoff_initial: 1000   # ms
+        retry_backoff_max: 10000      # ms
+
   governance:
     auth_config:
       is_enabled: true
@@ -145,6 +172,22 @@ bifrost_config:
 
     virtual_keys: "{{ bifrost_virtual_keys_json | from_json }}"
     budgets: "{{ bifrost_budgets_json | from_json }}"
+
+    # The pricing catalog has no ElevenLabs sound-effect models. This prices them
+    # per requested second ($0.12/min list, elevenlabs.io/pricing/api, 2026-12-09).
+    # NOT YET EFFECTIVE: Bifrost v2.7.0/v2.8.0 drops the sound response's
+    # AudioSeconds before pricing (speechUsageToBifrostUsage in
+    # framework/modelcatalog/datasheet/cost.go), so sound effects log cost null.
+    # Kept so they are priced as soon as Bifrost fixes that.
+    pricing_overrides:
+      - id: elevenlabs-sound-effects
+        name: ElevenLabs sound effects, per second
+        scope_kind: provider
+        provider_id: elevenlabs
+        match_type: wildcard
+        pattern: "eleven_text_to_sound*"
+        request_types: [speech]
+        pricing_patch: '{"output_cost_per_second": 0.002}'
 
 # Generated from gateway_clients (one entry per Client).
 bifrost_virtual_keys_json: >-
