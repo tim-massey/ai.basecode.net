@@ -1,6 +1,6 @@
 # sensory-quest
 
-The audio story app (`~/Code/sensory-quest`). Its agents use Vertex and Bedrock chat models, and every spoken line, sound effect and ambient bed goes to ElevenLabs through `POST /v1/audio/speech`, all on the `sensory-quest` Virtual Key ($30/month).
+The audio story app (`~/Code/sensory-quest`). Its agents use Vertex and Bedrock chat models, and every spoken line, sound effect and ambient bed goes to ElevenLabs through `POST /v1/audio/speech`. Each spoken line is then transcribed through `POST /v1/audio/transcriptions` to check its words and time them. All of it runs on the `sensory-quest` Virtual Key ($30/month).
 
 ## Setup
 
@@ -20,6 +20,7 @@ The app keeps its own `ELEVENLABS_API_KEY` for listing voices only. The gateway'
 | `elevenlabs/eleven_multilingual_v2` | Text-to-speech. `voice` is a raw ElevenLabs voice ID and is passed through unchanged. |
 | `elevenlabs/eleven_v4` | Text-to-speech that performs audio tags such as `[warmly]` (checked by ear). Same price as multilingual v2. **Use this one.** |
 | `elevenlabs/eleven_text_to_sound_v3` | Sound effects. Bifrost sends any `eleven_text_to_sound*` model to ElevenLabs' sound-generation API. `duration_seconds` is honoured and clamped to 0.5–30. |
+| `elevenlabs/scribe_v2` | Transcription. `POST /v1/audio/transcriptions` as a multipart form with `model` and an mp3 `file`. The reply has `text` and `words`, each with `start` and `end` in seconds. |
 | `music_v2_5` | Music. Not on `/v1/audio/speech`: `POST /elevenlabs_passthrough/v1/music` with the ElevenLabs request body, which names the model in `model_id`. |
 | `vertex/*`, `bedrock/*` | Any model id, not only the Model Aliases. |
 

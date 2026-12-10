@@ -10,8 +10,9 @@ claude_aliases: [claude-opus, claude-sonnet, claude-haiku]
 gemini_aliases: [gemini-pro, gemini-flash]
 # ElevenLabs models the gateway serves. eleven_text_to_sound_* models go to
 # ElevenLabs' sound-generation API and the other eleven_* models are
-# text-to-speech. music_* composes through /elevenlabs_passthrough/v1/music.
-elevenlabs_models: [eleven_multilingual_v2, eleven_v4, eleven_text_to_sound_v3, music_v2_5]
+# text-to-speech. scribe_* transcribes on /v1/audio/transcriptions.
+# music_* composes through /elevenlabs_passthrough/v1/music.
+elevenlabs_models: [eleven_multilingual_v2, eleven_v4, eleven_text_to_sound_v3, scribe_v2, music_v2_5]
 
 # A Client without `providers` may use every model on every provider.
 gateway_default_providers:
@@ -53,8 +54,8 @@ gateway_clients:
   - name: jobs-kg
     budget_usd: 10
     # No providers: every model (gateway_default_providers).
-  # Audio story app (clients/sensory-quest.md): ElevenLabs speech and sound
-  # effects, plus raw Vertex/Bedrock model ids for its agents.
+  # Audio story app (clients/sensory-quest.md): ElevenLabs speech, sound
+  # effects and transcription, plus raw Vertex/Bedrock model ids for its agents.
   - name: sensory-quest
     budget_usd: 30
     providers:
@@ -148,7 +149,8 @@ bifrost_config:
             # are not comparable, so this alias must never be remapped.
             text-embedding-3-small: text-embedding-3-small
 
-    # Pay-per-use. Speech and sound effects both arrive on /v1/audio/speech.
+    # Pay-per-use. Speech and sound effects both arrive on /v1/audio/speech,
+    # transcription on /v1/audio/transcriptions.
     # Only sensory-quest may use it (not in gateway_default_providers).
     elevenlabs:
       keys:

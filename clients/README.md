@@ -17,7 +17,7 @@ On other machines, paste the key in by hand. Virtual Keys only work against the 
 | Aider | `/v1` (OpenAI-compatible) | same as OpenCode | [aider.md](aider.md) |
 | gemini-cli | `/genai` (Gemini API) | `gemini/*` (free-tier AI Studio key) | [gemini-cli.md](gemini-cli.md) |
 | Antigravity CLI (`agy`) | `/genai` (Gemini API) | `gemini/*` (free-tier AI Studio key) | [agy.md](agy.md) |
-| sensory-quest | `/v1` (OpenAI-compatible, incl. `/v1/audio/speech`) | `elevenlabs/*` speech and sound effects, any `vertex/*` and `bedrock/*` model | [sensory-quest.md](sensory-quest.md) |
+| sensory-quest | `/v1` (OpenAI-compatible, incl. `/v1/audio/speech` and `/v1/audio/transcriptions`) | `elevenlabs/*` speech, sound effects and transcription, any `vertex/*` and `bedrock/*` model | [sensory-quest.md](sensory-quest.md) |
 
 **Claude Desktop is not a Client.** It talks directly to Anthropic with your own login. Pointed at a gateway, Claude Desktop only makes paid, pay-per-token API calls; it cannot do **Subscription Passthrough** to Anthropic, so routing it here would bill per token instead of using your **Subscription**.
 

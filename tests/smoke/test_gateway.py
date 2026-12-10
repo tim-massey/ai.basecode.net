@@ -88,11 +88,13 @@ def test_openai_embedding_answers(gateway, openai_key):
     assert len(response.json()["data"][0]["embedding"]) == 1536, response.text
 
 
-# --- ElevenLabs speech and sound effects (clients/sensory-quest.md) ---------
-# Same requests and auth style as the sensory-quest app: Bearer key, /v1/audio/speech.
+# --- ElevenLabs speech, sound effects and transcription (clients/sensory-quest.md)
+# Same requests and auth style as the sensory-quest app: Bearer key, /v1/audio/speech
+# and /v1/audio/transcriptions.
 
 SPEECH_MODEL = "elevenlabs/eleven_multilingual_v2"
 SOUND_MODEL = "elevenlabs/eleven_text_to_sound_v3"
+TRANSCRIPTION_MODEL = "elevenlabs/scribe_v2"
 PREMADE_VOICE = "21m00Tcm4TlvDq8ikWAM"
 
 
@@ -123,6 +125,27 @@ def test_elevenlabs_sound_effect_returns_mp3(gateway, virtual_keys):
     assert response.status_code == 200, response.text
     assert response.headers["content-type"] == "audio/mpeg"
     assert is_mp3(response.content)
+
+
+def test_elevenlabs_transcription_returns_timed_words(gateway, virtual_keys):
+    key = virtual_keys["sensory-quest"]
+    speech = audio_speech(gateway, key, {
+        "model": SPEECH_MODEL, "input": "Hello, Pip.", "voice": PREMADE_VOICE,
+        "seed": 1, "response_format": "mp3",
+    })
+    assert speech.status_code == 200, speech.text
+    response = gateway.post(
+        "/v1/audio/transcriptions",
+        headers={"Authorization": f"Bearer {key}"},
+        data={"model": TRANSCRIPTION_MODEL},
+        files={"file": ("line.mp3", speech.content, "audio/mpeg")},
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert "pip" in body["text"].lower(), body
+    words = [w for w in body["words"] if w.get("type", "word") == "word"]
+    assert words, body
+    assert all(0 <= w["start"] <= w["end"] for w in words), words
 
 
 def test_elevenlabs_upstream_error_is_an_http_error(gateway, virtual_keys):
