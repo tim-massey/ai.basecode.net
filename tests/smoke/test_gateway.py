@@ -132,6 +132,16 @@ def test_elevenlabs_upstream_error_is_an_http_error(gateway, virtual_keys):
     assert 400 <= response.status_code < 600, response.text
 
 
+def test_elevenlabs_music_is_allowed_through_the_passthrough(gateway, virtual_keys):
+    # 1 ms is below ElevenLabs' minimum, so it is refused there and nothing is billed.
+    response = gateway.post(
+        "/elevenlabs_passthrough/v1/music",
+        headers={"Authorization": f"Bearer {virtual_keys['sensory-quest']}"},
+        json={"model_id": "music_v2_5", "prompt": "a soft melody", "music_length_ms": 1},
+    )
+    assert response.status_code in (400, 422), response.text
+
+
 # --- Virtual Key scoping ----------------------------------------------------
 
 

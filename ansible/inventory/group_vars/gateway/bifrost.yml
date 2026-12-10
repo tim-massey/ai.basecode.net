@@ -9,8 +9,9 @@
 claude_aliases: [claude-opus, claude-sonnet, claude-haiku]
 gemini_aliases: [gemini-pro, gemini-flash]
 # ElevenLabs models the gateway serves. eleven_text_to_sound_* models go to
-# ElevenLabs' sound-generation API; the rest are text-to-speech.
-elevenlabs_models: [eleven_multilingual_v2, eleven_v4, eleven_text_to_sound_v3]
+# ElevenLabs' sound-generation API and the other eleven_* models are
+# text-to-speech. music_* composes through /elevenlabs_passthrough/v1/music.
+elevenlabs_models: [eleven_multilingual_v2, eleven_v4, eleven_text_to_sound_v3, music_v2_5]
 
 # A Client without `providers` may use every model on every provider.
 gateway_default_providers:

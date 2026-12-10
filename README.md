@@ -18,31 +18,31 @@ C4Context
         System(gem, "gemini-cli / agy", "Gemini API /genai")
     }
 
+    System(desktop, "Claude Desktop", "Not a Client: bypasses the gateway, own Claude login")
+
     System_Boundary(home, "Proxmox Host (LAN)") {
         System(gw, "AI Gateway", "Bifrost + Caddy (TLS) on one Service VM. Virtual Keys, Model Aliases, budgets, logs")
         System_Ext(local, "Local models", "Planned, not deployed")
     }
 
-    System_Boundary(aws, "AWS") {
-        System_Ext(bedrock, "Bedrock", "Claude via global. profiles, ap-southeast-2")
-    }
-
-    System_Boundary(gcp, "Google Cloud") {
-        System_Ext(vertex, "Vertex AI", "Gemini, pay-per-token")
+    Enterprise_Boundary(providers, "Provider APIs (internet)") {
+        System_Ext(anthropic, "Anthropic API", "Claude Subscription, passthrough only")
+        System_Ext(bedrock, "AWS Bedrock", "Claude via global. profiles, ap-southeast-2")
+        System_Ext(vertex, "Google Vertex AI", "Gemini, pay-per-token")
         System_Ext(studio, "Gemini API (AI Studio)", "Free-tier key, no billing")
+        System_Ext(openai, "OpenAI API", "GPT and embeddings, pay-per-token")
+        System_Ext(elevenlabs, "ElevenLabs API", "Speech and sound effects, pay-per-use")
     }
-
-    System_Ext(anthropic, "Anthropic API", "Claude Subscription, passthrough only")
-    System_Ext(openai, "OpenAI API", "GPT and embeddings, pay-per-token")
-    System_Ext(elevenlabs, "ElevenLabs API", "Speech and sound effects, pay-per-use")
 
     Rel(user, cc, "Uses")
     Rel(user, oc, "Uses")
     Rel(user, gem, "Uses")
+    Rel(user, desktop, "Uses")
 
     Rel(cc, gw, "HTTPS /anthropic", "Virtual Key + own login token")
     Rel(oc, gw, "HTTPS /v1", "Virtual Key")
     Rel(gem, gw, "HTTPS /genai", "Virtual Key")
+    Rel(desktop, anthropic, "HTTPS direct", "Own Subscription login")
 
     Rel(gw, bedrock, "InvokeModel", "IAM Provider Key")
     Rel(gw, vertex, "generateContent", "Service account Provider Key")
@@ -54,6 +54,8 @@ C4Context
 
     UpdateRelStyle(gw, local, $lineColor="grey", $textColor="grey")
     UpdateElementStyle(local, $bgColor="white", $fontColor="grey", $borderColor="grey")
+    UpdateRelStyle(desktop, anthropic, $lineColor="grey", $textColor="grey")
+    UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")
 ```
 
 Clients only ever hold a Virtual Key. Real Provider credentials exist only on the gateway VM. The gateway only accepts connections from the LAN.

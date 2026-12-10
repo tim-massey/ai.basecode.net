@@ -19,6 +19,8 @@ On other machines, paste the key in by hand. Virtual Keys only work against the 
 | Antigravity CLI (`agy`) | `/genai` (Gemini API) | `gemini/*` (free-tier AI Studio key) | [agy.md](agy.md) |
 | sensory-quest | `/v1` (OpenAI-compatible, incl. `/v1/audio/speech`) | `elevenlabs/*` speech and sound effects, any `vertex/*` and `bedrock/*` model | [sensory-quest.md](sensory-quest.md) |
 
+**Claude Desktop is not a Client.** It talks directly to Anthropic with your own login. Pointed at a gateway, Claude Desktop only makes paid, pay-per-token API calls; it cannot do **Subscription Passthrough** to Anthropic, so routing it here would bill per token instead of using your **Subscription**.
+
 Model names are always `<provider>/<Model Alias>`, e.g. `bedrock/claude-sonnet`. `GET https://ai.basecode.net/v1/models` with a Client's key lists exactly what that key may use.
 
 ## When the gateway is down

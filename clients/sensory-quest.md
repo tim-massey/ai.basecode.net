@@ -20,6 +20,7 @@ The app keeps its own `ELEVENLABS_API_KEY` for listing voices only. The gateway'
 | `elevenlabs/eleven_multilingual_v2` | Text-to-speech. `voice` is a raw ElevenLabs voice ID and is passed through unchanged. |
 | `elevenlabs/eleven_v4` | Text-to-speech that performs audio tags such as `[warmly]` (checked by ear). Same price as multilingual v2. **Use this one.** |
 | `elevenlabs/eleven_text_to_sound_v3` | Sound effects. Bifrost sends any `eleven_text_to_sound*` model to ElevenLabs' sound-generation API. `duration_seconds` is honoured and clamped to 0.5–30. |
+| `music_v2_5` | Music. Not on `/v1/audio/speech`: `POST /elevenlabs_passthrough/v1/music` with the ElevenLabs request body, which names the model in `model_id`. |
 | `vertex/*`, `bedrock/*` | Any model id, not only the Model Aliases. |
 
 `response_format: "mp3"` returns raw `audio/mpeg` bytes. When ElevenLabs still fails after Bifrost's 3 retries, the response is an HTTP error status.

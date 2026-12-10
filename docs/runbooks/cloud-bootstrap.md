@@ -83,9 +83,9 @@ sops secrets/gateway.yaml   # set openai_api_key
 
 It goes in `gateway.yaml`, not `gateway-cloud.yaml`: `just sync-gateway-secrets` rewrites that file from OpenTofu outputs.
 
-## 7. ElevenLabs key (speech and sound effects)
+## 7. ElevenLabs key (speech, sound effects and music)
 
-Create an API key at elevenlabs.io (Developers → API Keys) for the gateway only. Allow just Text to Speech and Sound Effects, and set a credit limit on it. Then:
+Create an API key at elevenlabs.io (Developers → API Keys) for the gateway only. Allow just Text to Speech, Sound Effects and Music Generation, and set a credit limit on it. Then:
 
 ```bash
 sops secrets/gateway.yaml   # set elevenlabs_api_key
